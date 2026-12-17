@@ -9,6 +9,7 @@ const Input = (() => {
     const k = e.key.toLowerCase();
     if (k === 'a' || k === 'b') { e.preventDefault(); glyphs(false); emit(k.toUpperCase(), 'key'); }
     else if (k === 'escape') emit('esc', 'key');
+    else if ((k === 'arrowup' || k === 'arrowdown') && document.querySelector('#stage').dataset.screen === 'tabla') { e.preventDefault(); emit(k.slice(5), 'key'); }
     else if (k.length === 1) { if (document.body.classList.contains('jugando')) { e.preventDefault(); emit('otro', 'key'); } else if (k === 'f') toggleFull(); }
   });
 
