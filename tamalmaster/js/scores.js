@@ -3,7 +3,7 @@
 const FIREBASE = { projectId: 'tamalmaster-gavriel', apiKey: 'AIzaSyAjdK4BUvWwTAX5OxlAqYY-EFmtLmdsihE' };
 
 const Scores = (() => {
-  const KEY = 'tamalmaster.v1', MAX = 10;
+  const KEY = 'tamalmaster.v1', MAX = 30;
   let mem = [];
   const orden = (a, b) => b.t - a.t || b.p - a.p || a.d - b.d;
   const local = {
@@ -27,10 +27,12 @@ const Scores = (() => {
       return await r.json();
     } finally { clearTimeout(t); }
   }
-  async function topRemoto() {
+  async function topRemoto(limite = MAX) {
     // s = tamales * 10000 + puntos: un solo campo ordena por tamales y desempata por velocidad.
     const r = await pedir('runQuery', { structuredQuery: {
-      from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: MAX } });
+      from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit: limite } })
+      .catch((e) => { if (limite > 10 && /403/.test(e.message)) return null; throw e; });
+    if (!r) return topRemoto(10); // reglas anteriores: solo permiten pedir 10
     return r.filter((x) => x.document).map(({ document: { name, fields: f } }) =>
       ({ id: name.split('/').pop(), n: f.n.stringValue, t: +f.t.integerValue, p: +f.p.integerValue }));
   }
@@ -46,7 +48,7 @@ const Scores = (() => {
   const permitido = (n) => !FEAS.test(n.normalize('NFD').replace(/[0134]/g, (c) => CIFRAS[c]).replace(/[^A-Z]/g, ''));
 
   return {
-    permitido,
+    permitido, MAX,
     async top() {
       if (enLinea()) { try { return await topRemoto(); } catch (e) { console.warn(e); } }
       return local.top();

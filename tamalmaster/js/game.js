@@ -42,7 +42,7 @@ function actor(sel, x, y, pose) {
 const abuela = actor('#abuela', 40, 900, 'espera');
 const perro = actor('#perro', 1300, 900, 'espera');
 const manos = actor('#manos', 800, 960, 'hoja');
-const ABUELA_JUEGO = 310, MANO = { x: 872, y: 405 }, HOJA = { x: 1080, y: 650 }, BOCA = { x: 1366, y: 612 }, OLLA = { x: 150, y: 640 };
+const ABUELA_JUEGO = 310, MANO = { x: 872, y: 405 }, HOJA = { x: 1080, y: 650 }, BOCA = { x: 1366, y: 612 }, OLLA = { x: 150, y: 580 };
 
 const masaEl = $('#masa'), brillo = $('#brillo'), tamalito = $('#tamalito'), olla = $('#olla');
 const masa = { on: false, x: 0, y: 0, rot: 0, s: 1, vx: 0, vy: 0 };
@@ -84,7 +84,6 @@ function go(s) {
   const enJuego = s === 'play' || s === 'cuenta';
   abuela.tx = enJuego || s === 'como' ? ABUELA_JUEGO : 40; abuela.ty = 90;
   perro.ty = 483; manos.ty = enJuego ? 480 : 960;
-  $('#olla-wrap').style.visibility = s === 'splash' ? 'hidden' : '';
   ambientar(s);
 }
 let musicaT;
@@ -252,8 +251,7 @@ function final() {
   const r = rangoDe(G.hechos);
   R = { n: G.hechos, p: G.puntos, r, guardado: false };
   $('#s-final').className = 'screen ' + r.id;
-  $('#final-bg').src = r.id === 'cochinada' ? 'assets/final-cochinada.webp' : 'assets/final-fondo.webp';
-  if (r.id !== 'cochinada') $('#final-abuela').src = `assets/final-${r.id}.webp`;
+  $('#final-bg').src = `assets/final-${r.id}.webp`;
   $('#final-titulo').textContent = r.titulo; $('#final-texto').textContent = r.texto;
   $('#final-u').textContent = (R.n === 1 ? 'tamal' : 'tamales') + ' en un minuto';
   $('#f-nombre').hidden = false; $('#i-nombre').value = Datos.nombre();
@@ -279,7 +277,7 @@ async function guardar() {
   $('#b-guardar').textContent = 'Guardar';
   if (screen !== 'final' || R !== mia) return;
   $('#f-nombre').hidden = true; mostrarTabla(lista, entry);
-  toast(!compartida ? 'Sin conexión: se guardó solo en este navegador' : puesto ? `¡Quedaste en el puesto ${puesto}!` : 'Esta vez no entraste en los 10 mejores');
+  toast(!compartida ? 'Sin conexión: se guardó solo en este navegador' : puesto ? `¡Quedaste en el puesto ${puesto}!` : `Esta vez no entraste en los ${Scores.MAX} mejores`);
 }
 async function tabla() {
   mostrarTabla(null); const top = await Scores.top();
@@ -296,6 +294,24 @@ function mostrarTabla(top, yo) {
     g.className = 'tag tag-' + r.id; g.textContent = r.titulo; li.append(a, b, g, c);
     if (yo && e.id && e.id === yo.id) li.className = 'yo'; l.append(li);
   });
+  const mia = l.querySelector('.yo'); l.scrollTop = mia ? mia.offsetTop - 275 : 0; rollo();
+}
+// Scroll de la tabla: el tamal corre por el mecate. Solo aparece si hay más filas de las que caben.
+const recorrido = () => { const l = $('#lista'); return l.scrollHeight - l.clientHeight; };
+function rollo() {
+  const l = $('#lista'), m = $('#mecate'), max = recorrido(), p = $('#perilla'); m.hidden = max < 2;
+  l.style.setProperty('--a', Math.min(46, l.scrollTop) + 'px'); l.style.setProperty('--b', clamp(max - l.scrollTop, 0, 46) + 'px');
+  if (!m.hidden) { const k = clamp(l.scrollTop / max, 0, 1); p.style.transform = `translateY(${k * (m.clientHeight - p.offsetHeight)}px) rotate(${k * 360}deg)`; }
+}
+$('#lista').addEventListener('scroll', rollo, { passive: true });
+{
+  const m = $('#mecate'), p = $('#perilla'), mover = (e) => {
+    const r = m.getBoundingClientRect(), h = r.height * p.offsetHeight / m.clientHeight;
+    $('#lista').scrollTop = clamp((e.clientY - r.top - h / 2) / (r.height - h), 0, 1) * recorrido();
+  };
+  m.addEventListener('pointerdown', (e) => { e.preventDefault(); m.setPointerCapture(e.pointerId); m.classList.add('on'); mover(e); });
+  m.addEventListener('pointermove', (e) => { if (m.classList.contains('on')) mover(e); });
+  ['pointerup', 'pointercancel'].forEach((t) => m.addEventListener(t, () => m.classList.remove('on')));
 }
 async function retar() {
   const n = R.nombre || $('#i-nombre').value.trim().toUpperCase(), u = new URL(location.href.split(/[?#]/)[0]);
@@ -340,6 +356,7 @@ Input.on((b, src) => {
   const list = [...sec.querySelectorAll('button,a,input')].filter((e) => e.offsetParent);
   if (b === 'A') return (sec.contains(act) ? act : sec.querySelector('[data-primary]')).click();
   if (b === 'B') return screen === 'como' || screen === 'tabla' || screen === 'creditos' ? inicio() : undefined;
+  if (screen === 'tabla' && (b === 'up' || b === 'down') && recorrido() > 1) return $('#lista').scrollBy({ top: b === 'up' ? -183 : 183, behavior: calm ? 'auto' : 'smooth' });
   const k = list.indexOf(act); list[(k + (b === 'up' || b === 'left' ? -1 : 1) + list.length) % list.length].focus();
 });
 Input.onPad((on) => { $('#mando').hidden = !on; });
@@ -351,6 +368,6 @@ const lista = (i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror
 Promise.race([Promise.all($$('#stage img[src]').map(lista)), new Promise((r) => setTimeout(r, 8000))]).then(() => {
   Sound.precargar(); go('splash'); requestAnimationFrame((t) => { last = t; frame(t); });
   // Las pantallas finales se cargan después, sin atrasar el inicio.
-  ['final-cochinada', 'final-fondo', 'final-se-la-juega', 'final-buena-cuchara', 'final-tamal-master'].forEach((n) => { new Image().src = `assets/${n}.webp`; });
+  ['final-cochinada', 'final-se-la-juega', 'final-buena-cuchara', 'final-tamal-master'].forEach((n) => { new Image().src = `assets/${n}.webp`; });
 });
 })();

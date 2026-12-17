@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Caprasimo&display=swap">
-<link rel="stylesheet" href="style.css?v=4b0ae5a6">
+<link rel="stylesheet" href="style.css?v=557a9c4f">
 </head>
 <body>
 <div id="stage" data-screen="loading">
@@ -36,13 +36,15 @@
       <img data-pose="orgullosa" src="assets/abuela-orgullosa.webp" alt="">
       <img data-pose="decepcionada" src="assets/abuela-decepcionada.webp" alt="">
     </div>
-    <img class="full" src="assets/mesa.webp" alt="">
-    <div id="olla-wrap">
+    <img class="full menu" src="assets/mesa-menu.webp" alt="">
+    <img class="full juego" src="assets/cocina.webp" alt="">
+    <div id="olla-wrap" class="juego">
       <img class="vapor v1" src="assets/vapor-1.webp" alt="">
       <img class="vapor v2" src="assets/vapor-2.webp" alt="">
       <img class="vapor v3" src="assets/vapor-3.webp" alt="">
       <img id="olla" src="assets/olla.webp" alt="">
     </div>
+    <img class="full juego" src="assets/mesa.webp" alt="">
     <div id="perro" class="actor">
       <img data-pose="espera" src="assets/zaguate-espera.webp" alt="">
       <img data-pose="mordisco" src="assets/zaguate-mordisco.webp" alt="">
@@ -94,9 +96,6 @@
 
   <section class="screen" id="s-final">
     <img class="full" id="final-bg" alt="">
-    <div id="aura"></div>
-    <div id="final-sombra"></div>
-    <img id="final-abuela" alt="">
     <div id="final-panel">
       <p class="conteo"><span id="final-n">0</span> <span id="final-u">tamales en un minuto</span></p>
       <h1 id="final-titulo"></h1>
@@ -113,7 +112,7 @@
   <section class="screen velo" id="s-tabla">
     <div class="papel tabla">
       <h2>Los que se la juegan</h2>
-      <ol id="lista"></ol>
+      <div id="rollo"><ol id="lista" tabindex="-1"></ol><div id="mecate" aria-hidden="true" hidden><img id="perilla" src="assets/icono.webp" alt="" draggable="false"></div></div>
       <div class="fila"><button class="btn" id="b-otra2" data-primary>Jugar</button><button class="btn" id="b-inicio">Inicio</button><button class="btn" id="b-creador">Acerca del creador</button></div>
     </div>
   </section>
@@ -136,9 +135,9 @@
 <div id="girar"><img src="assets/icono.webp" alt=""><p>Girá el teléfono.<br>La abuela no cabe así.</p></div>
 
 <script src="js/config.js?v=13d43be2"></script>
-<script src="js/scores.js?v=a19abb8f"></script>
+<script src="js/scores.js?v=9cac8940"></script>
 <script src="js/sound.js?v=24da5d58"></script>
-<script src="js/input.js?v=b188db5b"></script>
-<script src="js/game.js?v=0266ed57"></script>
+<script src="js/input.js?v=6b8f6ea7"></script>
+<script src="js/game.js?v=e5f82e3f"></script>
 </body>
 </html>
