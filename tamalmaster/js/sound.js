@@ -8,6 +8,8 @@ const Sound = (() => {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
+      // En iPhone, sin esto el interruptor de silencio calla todo el juego (Safari 16.4 o más nuevo).
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
       ctx = new AC();
       const c = ctx.createDynamicsCompressor();
       out = ctx.createGain(); out.gain.value = 0.8;
@@ -151,7 +153,8 @@ const Sound = (() => {
   };
 
   // El navegador solo permite audio después de un toque o una tecla.
-  ['pointerdown', 'keydown', 'touchend'].forEach((e) =>
+  // En celular el permiso llega al soltar el dedo, por eso también pointerup, touchend y click.
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((e) =>
     addEventListener(e, () => { if (!mudo) listo(); }, { capture: true, passive: true }));
 
   return {
