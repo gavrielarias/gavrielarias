@@ -23,7 +23,9 @@ button{cursor:pointer;background:none;border:0}
 .menu,.juego{transition:opacity .3s}.juego{opacity:0}
 :is([data-screen=como],[data-screen=cuenta],[data-screen=play]) .juego{opacity:1}
 :is([data-screen=como],[data-screen=cuenta],[data-screen=play]) .menu{opacity:0}
-#olla{width:100%;display:block;transform-origin:50% 100%;position:relative}
+#olla{width:100%;aspect-ratio:480/311;overflow:hidden;transform-origin:50% 100%;position:relative}
+#olla img{display:block;width:100%;height:1100%;animation:hierve .77s steps(11,jump-none) infinite alternate}
+@keyframes hierve{to{transform:translateY(-90.9091%)}}
 .vapor{position:absolute;width:30px;bottom:140px;opacity:0;animation:vapor 2.6s infinite ease-out}
 .v1{left:70px}.v2{left:112px;animation-delay:-.9s}.v3{left:156px;animation-delay:-1.7s}
 @keyframes vapor{0%{opacity:0;transform:translateY(40px) scale(.7)}30%{opacity:.85}100%{opacity:0;transform:translateY(-70px) scale(1.15,1.25)}}
@@ -66,8 +68,17 @@ button{cursor:pointer;background:none;border:0}
 .velo{background:#4b467fb3;display:grid;place-items:center}
 .k{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--rojo);color:var(--crema);font:400 .95em/1 var(--tit);vertical-align:-.28em}
 .btn-marco{height:124px;padding:0 6px;font:700 34px/1 var(--txt);white-space:nowrap;color:var(--tinta)}
+.btn-marco>span{display:inline-flex;align-items:center;gap:.28em}.btn-marco .k{vertical-align:0;flex:none}
 .btn-marco:active,.btn:active{transform:translateY(4px)}
 :focus-visible{outline:6px solid var(--oro);outline-offset:4px;border-radius:18px}
+/* Selección con mando o flechas: aro rojo con separación crema, visible sobre cualquier fondo */
+.guia :is(button,a,input).sel{outline:0;border-radius:16px;scale:1.04;z-index:2;position:relative;box-shadow:0 0 0 4px var(--crema),0 0 0 11px var(--rojo),0 0 26px 12px #ffd94d;transition:scale .12s}
+.guia .papel :is(button,a).sel{box-shadow:0 0 0 4px var(--crema),0 0 0 11px var(--tinta),0 0 24px 11px #ffb62d}
+/* En los marcos de papel el borde sigue la silueta */
+.guia .marco:is(button).sel,.guia .papel .marco:is(button).sel{box-shadow:none;scale:1.02;filter:drop-shadow(5px 0 0 var(--rojo)) drop-shadow(-5px 0 0 var(--rojo)) drop-shadow(0 5px 0 var(--rojo)) drop-shadow(0 -5px 0 var(--rojo)) drop-shadow(0 0 9px #ffd94d)}
+#ayuda-mando{display:none;position:absolute;left:50%;top:calc(100% + 22px);translate:-50%;z-index:3;margin:0;background:var(--tinta);color:var(--crema);font-size:24px;font-weight:700;line-height:1;padding:16px 22px;border-radius:12px;white-space:nowrap}
+#ayuda-mando b{color:var(--oro)}
+.guia.con-mando #i-nombre.sel~#ayuda-mando{display:block}
 .btn,#b-guardar{display:inline-block;text-decoration:none;background:var(--rojo);color:var(--crema);font-weight:700;font-size:30px;line-height:1;padding:22px 32px;border-radius:14px;box-shadow:0 6px 0 #7d1a0e;white-space:nowrap}
 @media(hover:hover){.btn:hover,#b-guardar:hover{background:#d9402b}.btn-marco:hover{filter:brightness(1.07)}}
 .fila{display:flex;gap:20px;justify-content:center}
@@ -113,7 +124,7 @@ figcaption{font-size:29px;line-height:1.2;font-weight:700;margin-top:16px}
 #final-n{font:400 190px/.9 var(--tit);color:var(--crema);-webkit-text-stroke:22px var(--rojo);paint-order:stroke fill}
 #final-titulo{font:400 66px/1 var(--tit);color:var(--rojo);-webkit-text-stroke:13px var(--crema);paint-order:stroke fill;white-space:nowrap}
 #final-texto{font-size:32px;line-height:1.3;font-weight:700;color:#33204d;max-width:600px;text-wrap:balance}
-#f-nombre{display:flex;gap:12px}
+#f-nombre{display:flex;gap:12px;position:relative;z-index:2}
 #i-nombre{width:380px;font-size:34px;font-weight:700;padding:14px 20px;border:5px solid var(--tinta);border-radius:14px;background:#fff6da;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 #i-nombre::placeholder{color:#7a5a41;text-transform:none}
 #b-guardar{background:var(--verde);box-shadow:0 6px 0 #253c15}
@@ -135,6 +146,8 @@ figcaption{font-size:29px;line-height:1.2;font-weight:700;margin-top:16px}
 .tag{display:grid;place-items:center;width:280px;height:54px;padding-bottom:2px;background:center/100% 100% no-repeat;font:400 25px/1 var(--tit);letter-spacing:.02em;color:#fff1c9;text-shadow:0 2px 0 #2a0f0699;transform:rotate(-1.2deg)}
 #lista li:nth-child(even) .tag{transform:rotate(1deg)}
 .tag-cochinada{background-image:url(assets/tag-cochinada.webp)}
+.tag-chambonada{background-image:url(assets/tag-chambonada.webp)}
+.tag-medio-tuanis{background-image:url(assets/tag-medio-tuanis.webp)}
 .tag-se-la-juega{background-image:url(assets/tag-se-la-juega.webp);color:#5c2410;text-shadow:0 1px 0 #fff3c4}
 .tag-buena-cuchara{background-image:url(assets/tag-buena-cuchara.webp);font-size:22px}
 .tag-tamal-master{background-image:url(assets/tag-tamal-master.webp);color:#ffe28a}
@@ -165,4 +178,4 @@ figcaption{font-size:29px;line-height:1.2;font-weight:700;margin-top:16px}
 #girar{display:none;position:fixed;inset:0;background:#6a6797;color:var(--crema);font:400 30px/1.25 var(--tit);text-align:center;place-content:center;justify-items:center;gap:24px;z-index:9}
 #girar img{width:150px;margin:40px 0;transform:rotate(90deg)}
 @media(orientation:portrait) and (max-width:800px){#girar{display:grid}}
-@media(prefers-reduced-motion:reduce){#final-bg,[data-screen=splash] #b-start{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#final-bg,#olla img,[data-screen=splash] #b-start{animation:none!important}}
