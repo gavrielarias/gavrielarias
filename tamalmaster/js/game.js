@@ -247,8 +247,9 @@ function frame(ms) {
 
 /* ---------- Resultado ---------- */
 let R = null;
+const rangoDe = (n) => [...CONFIG.rangos].reverse().find((x) => n >= x.min);
 function final() {
-  const r = [...CONFIG.rangos].reverse().find((x) => G.hechos >= x.min);
+  const r = rangoDe(G.hechos);
   R = { n: G.hechos, p: G.puntos, r, guardado: false };
   $('#s-final').className = 'screen ' + r.id;
   $('#final-bg').src = r.id === 'cochinada' ? 'assets/final-cochinada.webp' : 'assets/final-fondo.webp';
@@ -291,7 +292,8 @@ function mostrarTabla(top, yo) {
   if (!top.length) l.innerHTML = '<li class="vacio">Nadie ha armado tamales todavía.</li>';
   top.forEach((e, i) => {
     const li = document.createElement('li'), a = document.createElement('i'), b = document.createElement('span'), c = document.createElement('span');
-    a.textContent = i + 1; b.textContent = e.n; c.textContent = `${e.t} ${e.t === 1 ? 'tamal' : 'tamales'}`; li.append(a, b, c);
+    a.textContent = i + 1; b.textContent = e.n; c.textContent = `${e.t} ${e.t === 1 ? 'tamal' : 'tamales'}`; const g = document.createElement('b'), r = rangoDe(e.t);
+    g.className = 'tag tag-' + r.id; g.textContent = r.titulo; li.append(a, b, g, c);
     if (yo && e.id && e.id === yo.id) li.className = 'yo'; l.append(li);
   });
 }

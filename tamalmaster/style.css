@@ -123,10 +123,17 @@ figcaption{font-size:29px;line-height:1.2;font-weight:700;margin-top:16px}
 #b-guardar{background:var(--verde);box-shadow:0 6px 0 #253c15}
 #final-panel .btn-marco{font-size:40px;color:var(--rojo)}
 
-.tabla{width:980px;padding:30px 60px}
+.tabla{width:1120px;padding:30px 60px}
 .tabla h2{margin-bottom:12px}
 #lista{list-style:none;padding:0;height:610px;margin-bottom:18px}
-#lista li{display:grid;grid-template-columns:70px 1fr auto;height:61px;align-items:center;text-align:left;font-size:34px;font-weight:700;border-bottom:3px dotted #a8744a;padding:0 12px}
+#lista li{display:grid;grid-template-columns:64px 1fr 280px 210px;gap:0 12px;height:61px;align-items:center;text-align:left;font-size:34px;font-weight:700;border-bottom:3px dotted #a8744a;padding:0 12px}
+#lista li span:last-child{text-align:right}
+.tag{display:grid;place-items:center;width:280px;height:54px;padding-bottom:2px;background:center/100% 100% no-repeat;font:400 25px/1 var(--tit);letter-spacing:.02em;color:#fff1c9;text-shadow:0 2px 0 #2a0f0699;transform:rotate(-1.2deg)}
+#lista li:nth-child(even) .tag{transform:rotate(1deg)}
+.tag-cochinada{background-image:url(assets/tag-cochinada.webp)}
+.tag-se-la-juega{background-image:url(assets/tag-se-la-juega.webp);color:#5c2410;text-shadow:0 1px 0 #fff3c4}
+.tag-buena-cuchara{background-image:url(assets/tag-buena-cuchara.webp);font-size:22px}
+.tag-tamal-master{background-image:url(assets/tag-tamal-master.webp);color:#ffe28a}
 #lista li i{font:400 34px/1 var(--tit);color:var(--rojo)}
 #lista li.yo{background:var(--oro);border-radius:10px}
 #lista li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
