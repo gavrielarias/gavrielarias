@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Caprasimo&display=swap">
-<link rel="stylesheet" href="style.css?v=557a9c4f">
+<link rel="stylesheet" href="style.css?v=6e3e4a23">
 </head>
 <body>
 <div id="stage" data-screen="loading">
@@ -42,7 +42,7 @@
       <img class="vapor v1" src="assets/vapor-1.webp" alt="">
       <img class="vapor v2" src="assets/vapor-2.webp" alt="">
       <img class="vapor v3" src="assets/vapor-3.webp" alt="">
-      <img id="olla" src="assets/olla.webp" alt="">
+      <div id="olla"><img src="assets/olla-hirviendo.webp" alt=""></div>
     </div>
     <img class="full juego" src="assets/mesa.webp" alt="">
     <div id="perro" class="actor">
@@ -103,6 +103,7 @@
       <form id="f-nombre" autocomplete="off">
         <input id="i-nombre" maxlength="12" placeholder="Nombre en la tabla" aria-label="Nombre que saldrá en la tabla pública" spellcheck="false" autocapitalize="characters">
         <button type="submit" id="b-guardar">Guardar</button>
+        <p id="ayuda-mando">▲▼ letra &nbsp; ▶ otra &nbsp; ◀ borrar &nbsp; <b class="ka">A</b> guardar &nbsp; <b class="kb">B</b> salir</p>
       </form>
       <button class="marco btn-marco" id="b-retar"><span>Retar a alguien</span></button>
       <div class="fila"><button class="btn" id="b-otra" data-primary>Jugar de nuevo</button><button class="btn" id="b-tabla">Ver tabla</button></div>
@@ -134,10 +135,10 @@
 <div id="touch"><button class="ka" data-b="A">A</button><button class="kb" data-b="B">B</button></div>
 <div id="girar"><img src="assets/icono.webp" alt=""><p>Girá el teléfono.<br>La abuela no cabe así.</p></div>
 
-<script src="js/config.js?v=13d43be2"></script>
+<script src="js/config.js?v=f3172814"></script>
 <script src="js/scores.js?v=9cac8940"></script>
-<script src="js/sound.js?v=24da5d58"></script>
-<script src="js/input.js?v=6b8f6ea7"></script>
-<script src="js/game.js?v=e5f82e3f"></script>
+<script src="js/sound.js?v=fb650ba0"></script>
+<script src="js/input.js?v=3791f01d"></script>
+<script src="js/game.js?v=513e4c9b"></script>
 </body>
 </html>

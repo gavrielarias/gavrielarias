@@ -161,6 +161,10 @@ const Sound = (() => {
       });
     },
     cochinada() { triste(311, 0, 0.24); triste(294, 0.3, 0.24); triste(277, 0.6, 0.24); triste(262, 0.9, 0.9, { f2: 233, vib: 9 }); },
+    // Dos notas tristes y tres escobazos.
+    chambonada() { triste(294, 0, 0.26); triste(220, 0.34, 0.6, { f2: 196, vib: 7 }); [1.05, 1.4, 1.75].forEach((t) => soplo(2600, { t, d: 0.22, v: 0.5, q: 0.7, a: 0.06 })); },
+    // Sube, baja y no resuelve: ni fu ni fa.
+    'medio-tuanis'() { [440, 523, 440, 523, 466].forEach((f, i) => marimba(f, i * 0.2)); },
     'se-la-juega'() { [523, 659, 587, 659].forEach((f, i) => marimba(f, i * 0.15)); },
     'buena-cuchara'() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => marimba(f, i * 0.12)); },
     'tamal-master'() {

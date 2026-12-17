@@ -5,11 +5,11 @@ const Input = (() => {
 
   addEventListener('keydown', (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.tagName === 'INPUT') return;
-    const k = e.key.toLowerCase();
+    const k = e.key.toLowerCase(), campo = e.target.tagName === 'INPUT';
+    if (campo && k !== 'arrowup' && k !== 'arrowdown') return;
     if (k === 'a' || k === 'b') { e.preventDefault(); glyphs(false); emit(k.toUpperCase(), 'key'); }
     else if (k === 'escape') emit('esc', 'key');
-    else if ((k === 'arrowup' || k === 'arrowdown') && document.querySelector('#stage').dataset.screen === 'tabla') { e.preventDefault(); emit(k.slice(5), 'key'); }
+    else if (/^arrow/.test(k) && !document.body.classList.contains('jugando')) { e.preventDefault(); emit(k.slice(5), 'key'); }
     else if (k.length === 1) { if (document.body.classList.contains('jugando')) { e.preventDefault(); emit('otro', 'key'); } else if (k === 'f') toggleFull(); }
   });
 

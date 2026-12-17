@@ -77,6 +77,23 @@ function drawParts(dt) {
 
 /* ---------- Pantallas ---------- */
 let screen = 'loading', since = 0;
+// Con mando o flechas siempre hay un botón resaltado (clase guia). Al mover el mouse o tocar, se quita.
+const guia = (on) => document.body.classList.toggle('guia', on);
+function marcar() { if (document.body.classList.contains('guia')) $(`#s-${screen} [data-primary]`)?.focus({ preventScroll: true }); }
+['mousemove', 'pointerdown'].forEach((t) => addEventListener(t, (e) => { if (t !== 'mousemove' || e.movementX || e.movementY) guia(false); }, { passive: true }));
+// Clase propia en vez de :focus, que el navegador apaga si la ventana no está activa.
+let sel = null;
+function resaltar() { const a = document.activeElement; if (a !== sel) { sel?.classList.remove('sel'); a?.classList.add('sel'); sel = a; } }
+// El vecino más cercano en la dirección pedida; si no hay, sigue el orden de la pantalla.
+function vecino(list, act, b) {
+  const c = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; };
+  const [x, y, m] = c(act), h = b === 'left' || b === 'right', s = b === 'up' || b === 'left' ? -1 : 1; let mejor, min = Infinity;
+  for (const e of list) {
+    const [u, v, n] = c(e), d = s * (h ? u - x : v - y), lado = Math.abs(h ? v - y : u - x), fuera = h ? 0 : Math.max(0, lado - m - n), peso = d + fuera * 2 + lado * 0.3;
+    if (e !== act && d > 4 && (!h || lado < 12) && peso < min) { min = peso; mejor = e; }
+  }
+  return mejor || list[(list.indexOf(act) + s + list.length) % list.length];
+}
 function go(s) {
   screen = s; since = performance.now(); stage.dataset.screen = s;
   document.body.classList.toggle('jugando', s === 'play' || s === 'cuenta'); fit();
@@ -84,6 +101,7 @@ function go(s) {
   const enJuego = s === 'play' || s === 'cuenta';
   abuela.tx = enJuego || s === 'como' ? ABUELA_JUEGO : 40; abuela.ty = 90;
   perro.ty = 483; manos.ty = enJuego ? 480 : 960;
+  if (s !== 'final') marcar(); // en el final se enfoca el nombre un segundo después
   ambientar(s);
 }
 let musicaT;
@@ -239,7 +257,7 @@ document.addEventListener('visibilitychange', pausa); vertical.addEventListener(
 let ollaSq = 0, last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
-  Input.poll();
+  Input.poll(); resaltar();
   if (dt > 0 && !vertical.matches) { if (G.activo) jugar(dt); if (screen !== 'final') animar(dt, ms / 1000); else drawParts(dt); }
   requestAnimationFrame(frame);
 }
@@ -252,7 +270,7 @@ function final() {
   R = { n: G.hechos, p: G.puntos, r, guardado: false };
   $('#s-final').className = 'screen ' + r.id;
   $('#final-bg').src = `assets/final-${r.id}.webp`;
-  $('#final-titulo').textContent = r.titulo; $('#final-texto').textContent = r.texto;
+  $('#final-titulo').textContent = r.titulo; $('#final-texto').textContent = r.textos[r.i = r.i === undefined ? Math.floor(Math.random() * r.textos.length) : (r.i + 1) % r.textos.length];
   $('#final-u').textContent = (R.n === 1 ? 'tamal' : 'tamales') + ' en un minuto';
   $('#f-nombre').hidden = false; $('#i-nombre').value = Datos.nombre();
   go('final'); Sound.play(r.id);
@@ -344,6 +362,7 @@ function nombreConMando(b) {
   if (b === 'B') return $('#b-otra').focus();
   if (b === 'left') v = v.slice(0, -1);
   else if (b === 'right') v = (v + 'A').slice(0, 12);
+  else if (!v) v = 'A';
   else { const c = L.indexOf(v.slice(-1)); v = v.slice(0, -1) + L[(c + (b === 'up' ? 1 : -1) + L.length) % L.length]; }
   i.value = v; i.setSelectionRange(v.length, v.length);
 }
@@ -351,15 +370,18 @@ Input.on((b, src) => {
   if (b === 'esc') { if (screen !== 'splash' && screen !== 'loading') inicio(); return; }
   if (screen === 'play') { if (b === 'A' || b === 'B' || b === 'otro') presionar(b); return; }
   if (b === 'otro' || screen === 'loading' || screen === 'cuenta' || performance.now() - since < (screen === 'final' ? 1000 : 250)) return;
-  const sec = $('#s-' + screen), act = document.activeElement;
+  const sec = $('#s-' + screen), act = document.activeElement, dir = b !== 'A' && b !== 'B';
+  if (src === 'pad' || dir) guia(true);
   if (src === 'pad' && act.id === 'i-nombre') return nombreConMando(b);
   const list = [...sec.querySelectorAll('button,a,input')].filter((e) => e.offsetParent);
   if (b === 'A') return (sec.contains(act) ? act : sec.querySelector('[data-primary]')).click();
   if (b === 'B') return screen === 'como' || screen === 'tabla' || screen === 'creditos' ? inicio() : undefined;
   if (screen === 'tabla' && (b === 'up' || b === 'down') && recorrido() > 1) return $('#lista').scrollBy({ top: b === 'up' ? -183 : 183, behavior: calm ? 'auto' : 'smooth' });
-  const k = list.indexOf(act); list[(k + (b === 'up' || b === 'left' ? -1 : 1) + list.length) % list.length].focus();
+  if (!list.includes(act)) return marcar();
+  vecino(list, act, b).focus({ preventScroll: true }); Sound.play('menu');
 });
-Input.onPad((on) => { $('#mando').hidden = !on; });
+let conMando = false;
+Input.onPad((on) => { $('#mando').hidden = !on; document.body.classList.toggle('con-mando', on); if (on && !conMando) { guia(true); if (screen !== 'final') marcar(); } conMando = on; });
 
 /* ---------- Inicio ---------- */
 window.TM = { G, presionar };
@@ -368,6 +390,6 @@ const lista = (i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror
 Promise.race([Promise.all($$('#stage img[src]').map(lista)), new Promise((r) => setTimeout(r, 8000))]).then(() => {
   Sound.precargar(); go('splash'); requestAnimationFrame((t) => { last = t; frame(t); });
   // Las pantallas finales se cargan después, sin atrasar el inicio.
-  ['final-cochinada', 'final-se-la-juega', 'final-buena-cuchara', 'final-tamal-master'].forEach((n) => { new Image().src = `assets/${n}.webp`; });
+  CONFIG.rangos.forEach((r) => { new Image().src = `assets/final-${r.id}.webp`; });
 });
 })();
