@@ -131,7 +131,7 @@ figcaption{font-size:29px;line-height:1.2;font-weight:700;margin-top:16px}
 #lista li.yo{background:var(--oro);border-radius:10px}
 #lista li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lista .vacio{display:block;border:0;text-align:center;padding-top:230px}
-.creditos{width:900px}.creditos p{font-size:36px;line-height:1.4;margin-bottom:34px}
+.creditos{width:900px}.retrato{display:block;width:190px;height:190px;margin:0 auto 20px;border-radius:50%;object-fit:cover;border:6px solid #c9302c}.creditos p{font-size:36px;line-height:1.4;margin-bottom:34px}
 
 #b-mudo{position:absolute;right:24px;top:140px;width:76px;height:76px;padding:14px;border-radius:50%;background:var(--crema);color:var(--tinta);border:4px solid var(--tinta)}
 #b-mudo svg{display:block;width:100%}

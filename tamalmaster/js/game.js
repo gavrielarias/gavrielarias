@@ -291,7 +291,7 @@ function reto() {
 const click = (id, f) => $(id).addEventListener('click', f);
 click('#b-start', () => go('como')); click('#b-jugar', cuenta); click('#b-otra', cuenta); click('#b-otra2', cuenta);
 click('#b-tabla0', () => tabla()); click('#b-tabla', () => tabla()); click('#b-inicio', inicio);
-click('#b-creditos', () => go('creditos')); click('#b-cerrar', inicio); click('#b-full', Input.toggleFull); click('#b-retar', retar);
+click('#b-creditos', () => go('creditos')); click('#b-creador', () => go('creditos')); click('#b-cerrar', inicio); click('#b-full', Input.toggleFull); click('#b-retar', retar);
 $('#f-nombre').addEventListener('submit', (e) => { e.preventDefault(); guardar(); });
 const pintarMudo = () => { $('#b-mudo').classList.toggle('mudo', Sound.mudo); $('#b-mudo').setAttribute('aria-label', Sound.mudo ? 'Activar sonido' : 'Silenciar'); };
 click('#b-mudo', (e) => { Sound.alternar(); pintarMudo(); e.currentTarget.blur(); }); pintarMudo();
