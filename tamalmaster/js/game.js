@@ -5,11 +5,22 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Escenario ---------- */
 function fit() {
-  const s = Math.min(innerWidth / 1600, innerHeight / 900);
-  stage.style.transform = `scale(${s}) translate(-50%,-50%)`;
+  const W = innerWidth, H = innerHeight, cabe = Math.min(W / 1600, H / 900), cl = document.body.classList;
+  let btn = Math.min(150, Math.max(84, H * 0.31));
+  let s = cabe;
+  // En celular, durante la partida, la cámara se acerca: recorta un poco de mesa y deja lugar a los botones.
+  if (cl.contains('tactil') && cl.contains('jugando')) s = Math.max(cabe, Math.min(H / 810, (W - 2 * btn - 24) / 1600));
+  const alto = Math.min(900, H / s), centro = alto / 2 + (900 - alto) * 0.15, margen = (W - 1600 * s) / 2;
+  stage.style.transform = `scale(${s}) translate(-50%,${-centro}px)`;
+  // Sin margen suficiente, botones más pequeños en las esquinas para no tapar la olla ni al perro.
+  const lado = margen >= btn;
+  if (!lado) btn = Math.min(btn, Math.max(78, H * 0.24, margen - 12));
+  const t = $('#touch').style;
+  t.setProperty('--btn', btn + 'px'); t.setProperty('--m', margen + 'px');
+  t.setProperty('--y', (lado ? H * 0.71 : H - btn / 2 - 14) + 'px');
 }
 addEventListener('resize', fit); fit();
-const touchMode = () => document.body.classList.add('tactil');
+const touchMode = () => { document.body.classList.add('tactil'); fit(); };
 if (matchMedia('(pointer: coarse)').matches) touchMode();
 addEventListener('touchstart', touchMode, { once: true, passive: true });
 
@@ -68,7 +79,7 @@ function drawParts(dt) {
 let screen = 'loading', since = 0;
 function go(s) {
   screen = s; since = performance.now(); stage.dataset.screen = s;
-  document.body.classList.toggle('jugando', s === 'play' || s === 'cuenta');
+  document.body.classList.toggle('jugando', s === 'play' || s === 'cuenta'); fit();
   document.activeElement?.blur?.();
   const enJuego = s === 'play' || s === 'cuenta';
   abuela.tx = enJuego || s === 'como' ? ABUELA_JUEGO : 40; abuela.ty = 90;

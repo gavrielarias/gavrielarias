@@ -147,9 +147,10 @@ figcaption{font-size:29px;line-height:1.2;font-weight:700;margin-top:16px}
 /* Táctil */
 #touch{display:none}
 .tactil.jugando #touch{display:block}
-#touch button{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:min(25vh,120px);height:min(25vh,120px);border-radius:50%;font:400 48px/1 var(--tit);background:#f8e3b0ee;border:5px solid var(--tinta);box-shadow:0 6px 0 #4a241288;touch-action:none}
+#touch button{position:fixed;top:calc(var(--y) - var(--btn)/2);width:var(--btn);height:var(--btn);border-radius:50%;font:400 calc(var(--btn)*.44)/1 var(--tit);background:#f8e3b0ee;border:5px solid var(--tinta);box-shadow:0 6px 0 #4a241288;touch-action:none}
 #touch button.on{background:var(--oro);transform:translateY(5px);box-shadow:0 1px 0 #4a241288}
-#touch .ka{left:max(14px,env(safe-area-inset-left))}#touch .kb{right:max(14px,env(safe-area-inset-right))}
+.tactil #stage{transition:transform .4s cubic-bezier(.3,.8,.3,1)}
+#touch .ka{left:max(var(--m)/2 - var(--btn)/2,6px + env(safe-area-inset-left)*.35)}#touch .kb{right:max(var(--m)/2 - var(--btn)/2,6px + env(safe-area-inset-right)*.35)}
 #girar{display:none;position:fixed;inset:0;background:#6a6797;color:var(--crema);font:400 30px/1.25 var(--tit);text-align:center;place-content:center;justify-items:center;gap:24px;z-index:9}
 #girar img{width:150px;margin:40px 0;transform:rotate(90deg)}
 @media(orientation:portrait) and (max-width:800px){#girar{display:grid}}
