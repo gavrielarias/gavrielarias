@@ -19,7 +19,7 @@ const Sound = (() => {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ctx.state !== 'running' && !pausado) ctx.resume().catch(() => {});
-    sonar();
+    sonar(); Object.values(MUESTRAS).forEach(preparar);
     return true;
   }
   /* Música. `pos` dice en qué segundo va la partida, para entrar a tiempo aunque cargue tarde o se active el sonido a media partida. */
@@ -28,6 +28,25 @@ const Sound = (() => {
     // El acorde final está en 58.21 s: un poco más lenta, cae justo cuando el reloj llega a 0:00.
     juego: { url: 'assets/musica-juego.mp3', v: 0.26, vel: 58.21 / CONFIG.duracion },
   };
+  // Grabaciones por nombre de efecto. Si alguna no ha cargado, suena la versión sintética de FX.
+  const MUESTRAS = {
+    muerde: { url: 'assets/ladrido.mp3', v: 0.75 },
+    cochinada: { url: 'assets/remate-cochinada.mp3', v: 0.7, remate: true },
+    'se-la-juega': { url: 'assets/remate-se-la-juega.mp3', v: 0.7, remate: true },
+    'buena-cuchara': { url: 'assets/remate-buena-cuchara.mp3', v: 0.7, remate: true },
+    'tamal-master': { url: 'assets/remate-tamal-master.mp3', v: 0.7, remate: true },
+  };
+  let remate = null;
+  function tocar(m) {
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = m.buffer; g.gain.value = m.v; src.connect(g); g.connect(out); src.start();
+    if (m.remate) { cortarRemate(); const yo = (remate = { src, g }); src.onended = () => { if (remate === yo) remate = null; }; }
+  }
+  function cortarRemate() {
+    if (!remate) return;
+    const { src, g } = remate, t = ctx.currentTime; remate = null;
+    g.gain.setTargetAtTime(0, t, 0.08); src.stop(t + 0.5);
+  }
   let pedida = null, pos = null, actual = null, pausado = false;
   function cargar(p) {
     p.datos ||= fetch(p.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
@@ -158,16 +177,17 @@ const Sound = (() => {
     addEventListener(e, () => { if (!mudo) listo(); }, { capture: true, passive: true }));
 
   return {
-    play(n) { if (!mudo && FX[n] && listo()) FX[n](); },
+    play(n) { if (!mudo && FX[n] && listo()) MUESTRAS[n]?.buffer ? tocar(MUESTRAS[n]) : FX[n](); },
+    dura: (n) => MUESTRAS[n]?.buffer?.duration || 0,
     // musica('menu'), musica('juego', posicion) o musica(null) para hacer silencio.
-    musica(n, p = null) { if (n !== pedida) { pedida = n; pos = p; sonar(); } },
-    precargar() { Object.values(PISTAS).forEach((p) => cargar(p).catch(() => {})); },
+    musica(n, p = null) { if (n !== pedida) { cortarRemate(); pedida = n; pos = p; sonar(); } },
+    precargar() { [...Object.values(MUESTRAS), ...Object.values(PISTAS)].forEach((p) => cargar(p).catch(() => {})); },
     pausar,
     get mudo() { return mudo; },
     alternar() {
       mudo = !mudo;
       try { localStorage.setItem(KEY, mudo ? '1' : '0'); } catch {}
-      if (!mudo) this.play('A'); else sonar();
+      if (!mudo) this.play('A'); else { cortarRemate(); sonar(); }
       return mudo;
     },
   };

@@ -92,7 +92,7 @@ function ambientar(s) {
   clearTimeout(musicaT);
   if (s === 'cuenta') Sound.musica(null);
   else if (s === 'play') Sound.musica('juego', () => CONFIG.duracion - G.resta);
-  else if (s === 'final') musicaT = setTimeout(() => Sound.musica('menu'), 2400); // deja sonar el remate del resultado
+  else if (s === 'final') musicaT = setTimeout(() => Sound.musica('menu'), Math.max(2400, Sound.dura(rangoDe(G.hechos).id) * 1000)); // deja sonar el remate del resultado
   else Sound.musica('menu');
 }
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
