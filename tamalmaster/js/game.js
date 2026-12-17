@@ -74,6 +74,15 @@ function go(s) {
   abuela.tx = enJuego || s === 'como' ? ABUELA_JUEGO : 40; abuela.ty = 90;
   perro.ty = 483; manos.ty = enJuego ? 480 : 960;
   $('#olla-wrap').style.visibility = s === 'splash' ? 'hidden' : '';
+  ambientar(s);
+}
+let musicaT;
+function ambientar(s) {
+  clearTimeout(musicaT);
+  if (s === 'cuenta') Sound.musica(null);
+  else if (s === 'play') Sound.musica('juego', () => CONFIG.duracion - G.resta);
+  else if (s === 'final') musicaT = setTimeout(() => Sound.musica('menu'), 2400); // deja sonar el remate del resultado
+  else Sound.musica('menu');
 }
 let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 function replay(el, c) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
@@ -215,6 +224,8 @@ function animar(dt, now) {
 }
 // Con el teléfono en vertical la partida queda en pausa.
 const vertical = matchMedia('(orientation: portrait) and (max-width: 800px)');
+const pausa = () => Sound.pausar(document.hidden || (vertical.matches && G.activo));
+document.addEventListener('visibilitychange', pausa); vertical.addEventListener('change', pausa);
 let ollaSq = 0, last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
@@ -325,7 +336,7 @@ window.TM = { G, presionar };
 reto();
 const lista = (i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }));
 Promise.race([Promise.all($$('#stage img[src]').map(lista)), new Promise((r) => setTimeout(r, 8000))]).then(() => {
-  go('splash'); requestAnimationFrame((t) => { last = t; frame(t); });
+  Sound.precargar(); go('splash'); requestAnimationFrame((t) => { last = t; frame(t); });
   // Las pantallas finales se cargan después, sin atrasar el inicio.
   ['final-cochinada', 'final-fondo', 'final-se-la-juega', 'final-buena-cuchara', 'final-tamal-master'].forEach((n) => { new Image().src = `assets/${n}.webp`; });
 });
