@@ -1,6 +1,6 @@
 // Tabla compartida en Firestore (API REST, sin SDK). Sin conexión o sin configurar, usa la tabla local.
 // La apiKey web de Firebase es pública por diseño: lo que protege la tabla son las reglas (firebase/firestore.rules).
-const FIREBASE = { projectId: '', apiKey: '' };
+const FIREBASE = { projectId: 'tamalmaster-gavriel', apiKey: 'AIzaSyAjdK4BUvWwTAX5OxlAqYY-EFmtLmdsihE' };
 
 const Scores = (() => {
   const KEY = 'tamalmaster.v1', MAX = 10;
