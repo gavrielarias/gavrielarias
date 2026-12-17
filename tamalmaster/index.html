@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="/tamalmaster/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tamal Master</title>
+<meta name="description" content="La abuela lanza la masa y vos armás el tamal. ¿Cuántos hacés en un minuto?">
+<meta name="theme-color" content="#8d8bbb">
+<link rel="canonical" href="https://www.gavrielarias.com/tamalmaster">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CR">
+<meta property="og:url" content="https://www.gavrielarias.com/tamalmaster">
+<meta property="og:title" content="Tamal Master: ¿podés con la abuela?">
+<meta property="og:description" content="Un minuto. Dos botones. Una abuela que no perdona.">
+<meta property="og:image" content="https://www.gavrielarias.com/tamalmaster/assets/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icono.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Caprasimo&display=swap">
+<link rel="stylesheet" href="style.css?v=e67d04d9">
+</head>
+<body>
+<div id="stage" data-screen="loading">
+
+  <div id="scene" aria-hidden="true">
+    <img class="full" src="assets/fondo.webp" alt="">
+    <div id="abuela" class="actor">
+      <img data-pose="espera" src="assets/abuela-espera.webp" alt="">
+      <img data-pose="prepara" src="assets/abuela-prepara.webp" alt="">
+      <img data-pose="smear" src="assets/abuela-smear.webp" alt="">
+      <img data-pose="lanza" src="assets/abuela-lanza.webp" alt="">
+      <img data-pose="orgullosa" src="assets/abuela-orgullosa.webp" alt="">
+      <img data-pose="decepcionada" src="assets/abuela-decepcionada.webp" alt="">
+    </div>
+    <img class="full" src="assets/mesa.webp" alt="">
+    <div id="olla-wrap">
+      <img class="vapor v1" src="assets/vapor-1.webp" alt="">
+      <img class="vapor v2" src="assets/vapor-2.webp" alt="">
+      <img class="vapor v3" src="assets/vapor-3.webp" alt="">
+      <img id="olla" src="assets/olla.webp" alt="">
+    </div>
+    <div id="perro" class="actor">
+      <img data-pose="espera" src="assets/zaguate-espera.webp" alt="">
+      <img data-pose="mordisco" src="assets/zaguate-mordisco.webp" alt="">
+      <img data-pose="come" src="assets/zaguate-come.webp" alt="">
+    </div>
+    <div id="brillo"></div>
+    <img id="masa" src="assets/masa.webp" alt="">
+    <div id="manos" class="actor">
+      <img data-pose="hoja" src="assets/manos-hoja.webp" alt="">
+      <img data-pose="doblando" src="assets/manos-doblando.webp" alt="">
+      <img data-pose="tamal" src="assets/manos-tamal.webp" alt="">
+    </div>
+    <img id="tamalito" src="assets/icono.webp" alt="">
+  </div>
+  <canvas id="fx" width="1600" height="900" aria-hidden="true"></canvas>
+
+  <div id="hud">
+    <div class="marco" id="hud-tamales"><img src="assets/icono.webp" alt="Tamales"><span id="n-tamales">0</span></div>
+    <div id="secuencia" aria-live="off"></div>
+    <div class="marco" id="hud-tiempo"><span id="n-tiempo">1:00</span></div>
+    <div id="aviso"></div>
+  </div>
+  <div id="cuenta" aria-live="assertive"></div>
+
+  <section class="screen" id="s-splash">
+    <img id="logo" src="assets/logo.webp" alt="Tamal Master">
+    <p id="reto" hidden></p>
+    <p class="sub">Un minuto. Dos botones.<br>Una abuela que no perdona.</p>
+    <button class="marco btn-marco" id="b-start" data-primary><span>Presioná <b class="k ka">A</b> para comenzar</span></button>
+    <nav class="links"><button id="b-tabla0">Tabla</button><button id="b-creditos">Créditos</button><button id="b-full">Pantalla completa</button></nav>
+    <p id="mando" hidden>Mando conectado</p>
+  </section>
+
+  <section class="screen velo" id="s-como">
+    <div class="papel diagrama">
+      <h2>Cómo se arma un tamal</h2>
+      <div class="pasos">
+        <figure><div class="foto"><img src="assets/abuela-prepara.webp" alt="" class="f-abuela"></div><figcaption>La abuela lanza la masa.</figcaption></figure>
+        <i class="flecha">➜</i>
+        <figure><div class="foto"><div class="mini"><b class="ok ka">A</b><b class="now kb">B</b><b class="ka">A</b></div><img src="assets/masa.webp" alt="" class="f-masa"></div><figcaption>Presioná la secuencia en orden, antes de que caiga.</figcaption></figure>
+        <i class="flecha">➜</i>
+        <figure><div class="foto"><img src="assets/manos-tamal.webp" alt="" class="f-manos"></div><figcaption>¡Tamal listo! Va para la olla.</figcaption></figure>
+        <figure class="falla"><div class="foto"><img src="assets/zaguate-come.webp" alt="" class="f-perro"></div><figcaption>Si te equivocás, se lo come el zaguate.</figcaption></figure>
+      </div>
+      <p class="pie">Tenés 60 segundos. Cada vez son más botones.</p>
+      <button class="marco btn-marco" id="b-jugar" data-primary><span>Presioná <b class="k ka">A</b> para jugar</span></button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-final">
+    <img class="full" id="final-bg" alt="">
+    <div id="aura"></div>
+    <div id="final-sombra"></div>
+    <img id="final-abuela" alt="">
+    <div id="final-panel">
+      <p class="conteo"><span id="final-n">0</span> <span id="final-u">tamales en un minuto</span></p>
+      <h1 id="final-titulo"></h1>
+      <p id="final-texto"></p>
+      <form id="f-nombre" autocomplete="off">
+        <input id="i-nombre" maxlength="12" placeholder="Nombre en la tabla" aria-label="Nombre que saldrá en la tabla pública" spellcheck="false" autocapitalize="characters">
+        <button type="submit" id="b-guardar">Guardar</button>
+      </form>
+      <button class="marco btn-marco" id="b-retar"><span>Retar a alguien</span></button>
+      <div class="fila"><button class="btn" id="b-otra" data-primary>Jugar de nuevo</button><button class="btn" id="b-tabla">Ver tabla</button></div>
+    </div>
+  </section>
+
+  <section class="screen velo" id="s-tabla">
+    <div class="papel tabla">
+      <h2>Los que se la juegan</h2>
+      <ol id="lista"></ol>
+      <div class="fila"><button class="btn" id="b-otra2" data-primary>Jugar</button><button class="btn" id="b-inicio">Inicio</button></div>
+    </div>
+  </section>
+
+  <section class="screen velo" id="s-creditos">
+    <div class="papel creditos">
+      <h2>¿Quién cocinó esto?</h2>
+      <p>Soy Gavriel Arias. Hago videos, animación y cosas raras para internet, como una abuela que te juzga por hacer tamales.</p>
+      <div class="fila"><a class="btn" href="https://www.gavrielarias.com/?utm_source=tamalmaster" target="_blank" rel="noopener">Ver mi trabajo</a><button class="btn" id="b-cerrar" data-primary>Volver</button></div>
+    </div>
+  </section>
+
+  <button id="b-mudo" aria-label="Silenciar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
+  <div id="toast" role="status"></div>
+  <div id="carga">Calentando la olla…</div>
+</div>
+
+<div id="touch"><button class="ka" data-b="A">A</button><button class="kb" data-b="B">B</button></div>
+<div id="girar"><img src="assets/icono.webp" alt=""><p>Girá el teléfono.<br>La abuela no cabe así.</p></div>
+
+<script src="js/config.js?v=13d43be2"></script>
+<script src="js/scores.js?v=c2020de3"></script>
+<script src="js/sound.js?v=65feb847"></script>
+<script src="js/input.js?v=b188db5b"></script>
+<script src="js/game.js?v=8ab25f64"></script>
+</body>
+</html>

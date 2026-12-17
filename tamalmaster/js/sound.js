@@ -1,0 +1,121 @@
+// Efectos generados en el momento con Web Audio: no hay archivos ni licencias.
+const Sound = (() => {
+  const KEY = 'tamalmaster.mudo';
+  let ctx, out, ruido, mudo = false;
+  try { mudo = localStorage.getItem(KEY) === '1'; } catch {}
+
+  function listo() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      const c = ctx.createDynamicsCompressor();
+      out = ctx.createGain(); out.gain.value = 0.8;
+      out.connect(c); c.connect(ctx.destination);
+      ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = ruido.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return true;
+  }
+  function env(t, v, a, d) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    g.connect(out);
+    return g;
+  }
+  // Tono con barrido opcional de f a f2.
+  function tono(f, o = {}) {
+    const { t = 0, d = 0.2, v = 0.3, a = 0.004, f2 = f, tipo = 'sine', filtro = 0, vib = 0 } = o;
+    const t0 = ctx.currentTime + t, fin = t0 + a + d, s = ctx.createOscillator();
+    s.type = tipo;
+    s.frequency.setValueAtTime(f, t0); s.frequency.exponentialRampToValueAtTime(f2, fin);
+    if (vib) {
+      const l = ctx.createOscillator(), lg = ctx.createGain();
+      l.frequency.value = 6; lg.gain.value = vib;
+      l.connect(lg); lg.connect(s.frequency); l.start(t0); l.stop(fin + 0.05);
+    }
+    let n = s;
+    if (filtro) { n = ctx.createBiquadFilter(); n.type = 'lowpass'; n.frequency.value = filtro; s.connect(n); }
+    n.connect(env(t0, v, a, d)); s.start(t0); s.stop(fin + 0.05);
+  }
+  function soplo(f, o = {}) {
+    const { t = 0, d = 0.2, v = 0.3, a = 0.01, f2 = f, q = 1 } = o;
+    const t0 = ctx.currentTime + t, fin = t0 + a + d, s = ctx.createBufferSource(), b = ctx.createBiquadFilter();
+    s.buffer = ruido; b.type = 'bandpass'; b.Q.value = q;
+    b.frequency.setValueAtTime(f, t0); b.frequency.exponentialRampToValueAtTime(f2, fin);
+    s.connect(b); b.connect(env(t0, v, a, d)); s.start(t0, Math.random() * 0.4); s.stop(fin + 0.05);
+  }
+  function marimba(f, t = 0, v = 0.4) {
+    tono(f, { t, v, d: 0.32 });
+    tono(f * 4, { t, v: v * 0.28, d: 0.09 });
+    soplo(2200, { t, v: v * 0.25, d: 0.018, a: 0.001 });
+  }
+  function madera(f, v = 0.4) {
+    tono(f, { v, d: 0.07, a: 0.001, tipo: 'triangle' });
+    tono(f * 2.6, { v: v * 0.4, d: 0.03, a: 0.001 });
+  }
+  const bronce = (f, t, d, v) => tono(f, { t, d, v, a: 0.025, tipo: 'sawtooth', filtro: 2300 });
+  const triste = (f, t, d, o = {}) => tono(f, { t, d, v: 0.34, a: 0.03, tipo: 'sawtooth', filtro: 1050, ...o });
+
+  const FX = {
+    A() { marimba(784); },
+    B() { marimba(523); },
+    menu() { madera(660, 0.3); },
+    cuenta() { madera(520, 0.5); },
+    ya() { marimba(784, 0, 0.5); marimba(1047, 0.07, 0.5); },
+    lanza() { soplo(500, { f2: 2600, d: 0.2, v: 1, a: 0.05, q: 1.2 }); },
+    atrapa() { tono(170, { f2: 80, d: 0.12, v: 0.5 }); soplo(3800, { d: 0.13, v: 0.3, q: 0.7 }); },
+    amarra() {
+      soplo(2400, { f2: 5200, d: 0.07, v: 0.35, q: 3 });
+      [784, 988, 1319].forEach((f, i) => marimba(f, 0.02 + i * 0.055, 0.26));
+    },
+    olla() {
+      tono(260, { f2: 900, d: 0.1, v: 0.4 }); tono(420, { t: 0.1, f2: 1150, d: 0.07, v: 0.2 });
+      soplo(1400, { d: 0.16, v: 0.16 });
+    },
+    error() {
+      tono(233, { f2: 208, d: 0.16, v: 0.34, tipo: 'sawtooth', filtro: 900 });
+      tono(175, { t: 0.17, f2: 110, d: 0.32, v: 0.36, tipo: 'sawtooth', filtro: 800 });
+    },
+    muerde() {
+      soplo(900, { d: 0.06, v: 0.8, q: 0.8, a: 0.002 }); tono(150, { f2: 60, d: 0.1, v: 0.6 });
+      [0.28, 0.46, 0.64].forEach((t) => soplo(650, { t, d: 0.05, v: 0.4, q: 1.5 }));
+    },
+    nivel() { [523, 659, 784, 1047].forEach((f, i) => marimba(f, i * 0.06, 0.3)); },
+    tic() { madera(880, 0.34); },
+    tac() { madera(700, 0.34); },
+    fin() {
+      [0, 0.11, 0.22, 0.33].forEach((t) => {
+        tono(1568, { t, d: 0.3, v: 0.2, tipo: 'triangle' }); tono(2637, { t, d: 0.22, v: 0.1 });
+      });
+    },
+    cochinada() { triste(311, 0, 0.24); triste(294, 0.3, 0.24); triste(277, 0.6, 0.24); triste(262, 0.9, 0.9, { f2: 233, vib: 9 }); },
+    'se-la-juega'() { [523, 659, 587, 659].forEach((f, i) => marimba(f, i * 0.15)); },
+    'buena-cuchara'() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => marimba(f, i * 0.12)); },
+    'tamal-master'() {
+      [[523, 0, 0.1], [523, 0.13, 0.1], [523, 0.26, 0.1], [698, 0.39, 0.35], [1047, 0.78, 0.9]].forEach(([f, t, d]) => {
+        bronce(f, t, d, 0.22); bronce(f * 0.75, t, d, 0.14); marimba(f, t, 0.3);
+      });
+      [1047, 1319, 1568, 2093].forEach((f, i) => marimba(f, 1.05 + i * 0.09, 0.26));
+    },
+  };
+
+  // El navegador solo permite audio después de un toque o una tecla.
+  ['pointerdown', 'keydown', 'touchend'].forEach((e) =>
+    addEventListener(e, () => { if (!mudo) listo(); }, { capture: true, passive: true }));
+
+  return {
+    play(n) { if (!mudo && FX[n] && listo()) FX[n](); },
+    get mudo() { return mudo; },
+    alternar() {
+      mudo = !mudo;
+      try { localStorage.setItem(KEY, mudo ? '1' : '0'); } catch {}
+      if (!mudo) this.play('A');
+      return mudo;
+    },
+  };
+})();
